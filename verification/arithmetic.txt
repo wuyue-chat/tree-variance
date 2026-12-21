@@ -1,0 +1,37 @@
+P7 [1, 7, 15, 10, 1, 0, 0, 0] 34 71 173 841/1156 0.7275086505190311
+T7 [1, 7, 15, 11, 1, 0, 0, 0] 35 74 182 894/1225 0.7297959183673469
+S13 [1, 13, 66, 220, 495, 792, 924, 792, 495, 220, 66, 12, 1, 0] 4097 24577 159745 50446336/16785409 3.005368293379089
+T13 [1, 13, 66, 185, 350, 472, 464, 330, 165, 55, 11, 1, 0, 0] 2113 11490 68452 12618976/4464769 2.826344655233003
+PASS. Lower gap 3239/1416100 upper gap 13416563815200/74942973755521
+Activity 1 P7 71/34 841/1156 U7 74/35 894/1225
+Activity 11/10 P7 299288/138747 13800422900/19250730009 U7 937794/429551 132111822810/184514061601
+PASS. The mean order is unchanged and the variance order reverses.
+20 triples, minimum, types and endpoint: 249/1250 XYY 3/7
+10 triples, minimum, types and endpoint: 105657/550000 XXE 3/11
+Two edges, lower endpoints times 10^5, rounded down: 21162 20298
+Two edges, lower endpoints times 10^5, rounded down: 19546 20889
+Two edges, lower endpoints times 10^5, rounded down: 19744 19527
+Two edges, lower endpoints times 10^5, rounded down: 19253 19690
+Two edges, lower endpoints times 10^5, rounded down: 19229 19397
+A.1 coefficients: 267677 442380 387612 136480 20400 1728 64
+A.1 coefficients: 95552 794112 1890480 1851840 907980 500112 267677
+A.1 coefficients: 94333 139404 294300 136480 20400 1728 64
+A.1 coefficients: 96448 1208448 3365520 3626560 1511820 217488 94333
+Small rooted stars and both finite cases of Lemma 4.4 passed.
+A.2: l followed by (minimizer, scaled floor) for D0, D1 and Gamma
+1 1 253858 1 440326 1 205555
+2 1 338376 2 421512 1 319135
+3 1 330012 3 288218 1 332959
+4 4 281792 4 205686 4 284021
+5 5 207497 5 179023 5 206681
+6 6 181210 5 180249 6 180338
+7 6 181926 5 186643 6 181272
+8 6 187817 5 193730 6 187367
+9 6 194505 5 199707
+45 pairs, exact minimum and arguments: 327071181/1804923362 6 6
+45 pairs, exact minimum and arguments: 13416563815200/74942973755521 5 5
+36 pairs, exact minimum and arguments: 51157296513/283673412100 6 6
+PASS. All comparisons use exact fractions.
+Checked all 1295970 partitions for 1 <= n <= 50
+Unique optimal partitions in all 1275 pairs (n,t).
+PASS. Sharp gaps 79/3528 51157296513/283673412100

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 280" role="img" aria-labelledby="title desc">
+<title id="title">The two trees attaining the sharp variance gaps</title>
+<desc id="desc">On the left the once-subdivided claw has seven vertices. On the right two five-leaf stars are connected by a path of two edges.</desc>
+<rect width="920" height="280" rx="14" fill="#f5f8f8"/>
+<path d="M460 23V257" stroke="#ccd9dc" stroke-width="1.5"/>
+<g text-anchor="middle" font-family="Arial,Helvetica,sans-serif"><text x="230" y="37" fill="#162d3b" font-size="21" font-weight="600">Path gap  ·  7 vertices</text><text x="230" y="253" fill="#006c62" font-size="19">0.002287268</text></g>
+<path d="M230.00 164.31L230.00 115.69" stroke="#345361" stroke-width="2.8"/>
+<path d="M230.00 164.31L187.89 188.62" stroke="#345361" stroke-width="2.8"/>
+<path d="M230.00 164.31L272.11 188.62" stroke="#345361" stroke-width="2.8"/>
+<path d="M230.00 115.69L230.00 67.07" stroke="#345361" stroke-width="2.8"/>
+<path d="M187.89 188.62L145.79 212.93" stroke="#345361" stroke-width="2.8"/>
+<path d="M272.11 188.62L314.21 212.93" stroke="#345361" stroke-width="2.8"/>
+<circle cx="230.00" cy="164.31" r="8.5" fill="#006c62" stroke="#006c62" stroke-width="3"/>
+<circle cx="230.00" cy="115.69" r="6.8" fill="#ffffff" stroke="#006c62" stroke-width="3"/>
+<circle cx="187.89" cy="188.62" r="6.8" fill="#ffffff" stroke="#006c62" stroke-width="3"/>
+<circle cx="272.11" cy="188.62" r="6.8" fill="#ffffff" stroke="#006c62" stroke-width="3"/>
+<circle cx="230.00" cy="67.07" r="6.8" fill="#ffffff" stroke="#006c62" stroke-width="3"/>
+<circle cx="145.79" cy="212.93" r="6.8" fill="#ffffff" stroke="#006c62" stroke-width="3"/>
+<circle cx="314.21" cy="212.93" r="6.8" fill="#ffffff" stroke="#006c62" stroke-width="3"/>
+<g text-anchor="middle" font-family="Arial,Helvetica,sans-serif"><text x="690" y="37" fill="#162d3b" font-size="21" font-weight="600">Star gap  ·  13 vertices</text><text x="690" y="253" fill="#934022" font-size="19">0.179023638</text></g>
+<path d="M590.68 140.00L630.79 70.53" stroke="#345361" stroke-width="2.8"/>
+<path d="M590.68 140.00L550.57 70.53" stroke="#345361" stroke-width="2.8"/>
+<path d="M590.68 140.00L510.46 140.00" stroke="#345361" stroke-width="2.8"/>
+<path d="M590.68 140.00L550.57 209.47" stroke="#345361" stroke-width="2.8"/>
+<path d="M590.68 140.00L630.79 209.47" stroke="#345361" stroke-width="2.8"/>
+<path d="M590.68 140.00L690.00 140.00" stroke="#345361" stroke-width="2.8"/>
+<path d="M690.00 140.00L789.32 140.00" stroke="#345361" stroke-width="2.8"/>
+<path d="M789.32 140.00L749.21 209.47" stroke="#345361" stroke-width="2.8"/>
+<path d="M789.32 140.00L829.43 209.47" stroke="#345361" stroke-width="2.8"/>
+<path d="M789.32 140.00L869.54 140.00" stroke="#345361" stroke-width="2.8"/>
+<path d="M789.32 140.00L829.43 70.53" stroke="#345361" stroke-width="2.8"/>
+<path d="M789.32 140.00L749.21 70.53" stroke="#345361" stroke-width="2.8"/>
+<circle cx="590.68" cy="140.00" r="8.5" fill="#934022" stroke="#934022" stroke-width="3"/>
+<circle cx="630.79" cy="70.53" r="6.8" fill="#ffffff" stroke="#934022" stroke-width="3"/>
+<circle cx="550.57" cy="70.53" r="6.8" fill="#ffffff" stroke="#934022" stroke-width="3"/>
+<circle cx="510.46" cy="140.00" r="6.8" fill="#ffffff" stroke="#934022" stroke-width="3"/>
+<circle cx="550.57" cy="209.47" r="6.8" fill="#ffffff" stroke="#934022" stroke-width="3"/>
+<circle cx="630.79" cy="209.47" r="6.8" fill="#ffffff" stroke="#934022" stroke-width="3"/>
+<circle cx="690.00" cy="140.00" r="6.8" fill="#ffffff" stroke="#934022" stroke-width="3"/>
+<circle cx="789.32" cy="140.00" r="8.5" fill="#934022" stroke="#934022" stroke-width="3"/>
+<circle cx="749.21" cy="209.47" r="6.8" fill="#ffffff" stroke="#934022" stroke-width="3"/>
+<circle cx="829.43" cy="209.47" r="6.8" fill="#ffffff" stroke="#934022" stroke-width="3"/>
+<circle cx="869.54" cy="140.00" r="6.8" fill="#ffffff" stroke="#934022" stroke-width="3"/>
+<circle cx="829.43" cy="70.53" r="6.8" fill="#ffffff" stroke="#934022" stroke-width="3"/>
+<circle cx="749.21" cy="70.53" r="6.8" fill="#ffffff" stroke="#934022" stroke-width="3"/>
+</svg>

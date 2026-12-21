@@ -1,0 +1,23 @@
+Targets TV.tree_variance TV.stability TV.sharpness TV.path_witness TV.star_witness TV.minimum TV.maximum TV.nonpath_gap TV.nonstar_gap TV.path_formula TV.star_variance TV.thin_iff TV.forest_variance TV.forest_bounds TV.forest_gap TV.forest_stability TV.partition_gaps TV.partition_witness
+122465756 bytes. SHA256 50a3651369cabbed88c8f55cb2bd14daa613d5f2c07cd2682e196e1047079205
+{"meta":{"exporter":{"name":"lean4export","version":"3.1.0"},"format":{"version":"3.1.0"},"lean":{"githash":"6be762c4573d467cf3159beda61a8e74cc269a36","version":"4.37.1"}}}
+Checking lean4lean
+checked 16873 declarations
+lean4lean exit 0
+Checking nanoda_bin
+nanoda_bin exit 0
+Checking con-leche
+con-leche: accepted 16876 declarations (--verified)
+con-leche: stats: phases: parse 0.3s (index 0.0s), check 3.5s
+con-leche: stats: check pool: 3.513s wall, 2 workers, 16876 records, busy 7.012s (99.7%); tail 0.009s after the last start, 2 busy then, 0.009s worker-time in it (47.9%)
+con-leche exit 0
+Checking con-ron
+con-ron: accepted 16876 declarations (--verified)
+con-ron exit 0
+Checking leanchecker-paranoid
+Lean default kernel accepts the solution
+leanchecker-paranoid exit 0
+Checking leanchecker
+Lean default kernel accepts the solution
+leanchecker exit 0
+All export checks passed.

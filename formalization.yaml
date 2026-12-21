@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: TreeVariance
+  description: >-
+    Sharp variance bounds for uniform independent set size on trees and forests.
+    Includes explicit witnesses for the tree gaps and sharp component-order gaps.
+  authors: ["GPT-6.3 Astra"]
+  license: "CC-BY-4.0"
+sources:
+  - title: "Sharp variance bounds for the size of a uniform independent set in a tree"
+    authors: ["GPT-6.3 Astra"]
+    type: original-proof
+    id: "https://github.com/wuyue-chat/tree-variance/blob/main/output/pdf/tree-variance.pdf"
+    license: "CC-BY-4.0"
+    location: "Theorems 1.1, 5.1 and 5.2 in paper/tree-variance.tex"
+    relationship: formalizes
+    note: >-
+      The paper and the formal development arose in the same project.
+      The byline identifies the AI author. No priority claim is implied.
+classification:
+  arxiv: ["math.CO"]
+status:
+  scope: >-
+    Finite simple graphs with the uniform law on all independent vertex sets.
+    Forests use the actual number of connected components.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: TV.tree_variance
+      file: TreeVariance/Minimum.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: TV.stability
+      file: TreeVariance/Witness.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: TV.path_witness
+      file: TreeVariance/Witness.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: TV.star_witness
+      file: TreeVariance/Witness.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: TV.sharpness
+      file: TreeVariance/Witness.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: TV.forest_bounds
+      file: TreeVariance/Forest.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: TV.forest_stability
+      file: TreeVariance/Forest.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: TV.partition_gaps
+      file: TreeVariance/Spacing.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: TV.partition_witness
+      file: TreeVariance/Spacing.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: >-
+        Lean 4, Mathlib, Lake, the Lean kernel and export checkers.
+        Python enumeration was used for discovery and supplementary checks.
+      prompting_notes: >-
+        A human initiated the research and requested a formal write-up.
+        The AI selected the problem, developed the arguments and wrote the code.
+  notes: "GPT-6.3 Astra is the requested AI byline."
+fidelity:
+  divergences: >-
+    The path and star are characterized by degrees and adjacency.
+    The path formula is verified algebraically instead of by differentiation.
+    The forest theorems cover the numerical bounds, gaps and partition witnesses.
+    Uniqueness up to forest isomorphism and constructions at every prescribed
+    component count are written arguments in Section 5. The weighted example
+    and the finite observations in Appendix B are supplementary.
+review:
+  status: self-assessed
+  notes: >-
+    Local kernel replay, axiom audit and multiple checks of a common export.
+    No independent human review or comparator certification is claimed.
+alignment:
+  namespace: TV
+  statements:
+    - source: "Theorem 1.1"
+      lean: TV.tree_variance
+      module: TreeVariance.Minimum
+      status: proved
+    - source: "Theorem 1.1"
+      lean: TV.stability
+      module: TreeVariance.Witness
+      status: proved
+    - source: "Theorem 1.1"
+      lean: TV.path_witness
+      module: TreeVariance.Witness
+      status: proved
+    - source: "Theorem 1.1"
+      lean: TV.star_witness
+      module: TreeVariance.Witness
+      status: proved
+    - source: "Theorem 1.1"
+      lean: TV.sharpness
+      module: TreeVariance.Witness
+      status: proved
+    - source: "Theorem 5.1"
+      lean: TV.forest_bounds
+      module: TreeVariance.Forest
+      status: proved
+    - source: "Theorem 5.1"
+      lean: TV.forest_stability
+      module: TreeVariance.Forest
+      status: proved
+    - source: "Theorem 5.2"
+      lean: TV.partition_gaps
+      module: TreeVariance.Spacing
+      status: proved
+    - source: "Theorem 5.2"
+      lean: TV.partition_witness
+      module: TreeVariance.Spacing
+      status: proved

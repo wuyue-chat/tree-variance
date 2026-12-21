@@ -1,0 +1,128 @@
+def TV.pathGap : ℝ :=
+3239 / 1416100
+def TV.starGap : ℝ :=
+13416563815200 / 74942973755521
+def TV.claw : SimpleGraph (Fin 7) :=
+SimpleGraph.fromRel fun x y => x = 0 ∧ 1 ≤ ↑y ∧ ↑y ≤ 3 ∨ 1 ≤ ↑x ∧ ↑y = ↑x + 3
+def TV.twin : SimpleGraph (Fin 13) :=
+SimpleGraph.fromRel fun x y => x = 0 ∧ 1 ≤ ↑y ∧ ↑y ≤ 6 ∨ x = 6 ∧ y = 7 ∨ x = 7 ∧ 8 ≤ ↑y
+def TV.valence.{u_1} : {α : Type u_1} → SimpleGraph α → Finset α → α → ℕ :=
+fun {α} G U x => (Finset.filter (G.Adj x) U).card
+def TV.slope : ℝ :=
+TV.g / 25
+def TV.rho : ℝ :=
+(3 - TV.g) / 2
+def TV.gain : ℝ → ℝ → ℝ :=
+fun p d => p * (1 - p) * d ^ 2
+def TV.Jet.var : TV.Jet → ℝ :=
+fun a => a.h / a.z - a.mean ^ 2
+def TV.chain : ℕ → TV.Jet :=
+fun x => Nat.brecOn x TV.chain._f
+def TV.pathVal : ℕ → ℝ :=
+fun n => (TV.chain n).var
+def TV.Thin.{u_1} : {α : Type u_1} → SimpleGraph α → Finset α → Prop :=
+fun {α} G U => ∀ i ∈ U, TV.valence G U i ≤ 2
+def TV.independent.{u_1} : {α : Type u_1} → SimpleGraph α → Finset α → Prop :=
+fun {α} G I => ∀ i ∈ I, ∀ j ∈ I, ¬G.Adj i j
+def TV.sets.{u_1} : {α : Type u_1} → SimpleGraph α → Finset α → Finset (Finset α) :=
+fun {α} G S => Finset.filter (TV.independent G) S.powerset
+def TV.variance.{u_1} : {α : Type u_1} → [Fintype α] → SimpleGraph α → ℝ :=
+fun {α} [Fintype α] G =>
+  have A := TV.sets G Finset.univ;
+  (∑ I ∈ A, ↑I.card ^ 2) / ↑A.card - ((∑ I ∈ A, ↑I.card) / ↑A.card) ^ 2
+def TV.starVal : ℕ → ℝ :=
+fun k =>
+  have p := 1 / (1 + 2 ^ k);
+  (1 - p) * (↑k / 4) + TV.gain p (1 - ↑k / 2)
+def TV.IsStar.{u_1} : {α : Type u_1} → SimpleGraph α → Prop :=
+fun {α} G => ∃ r, ∀ (i : α), i = r ∨ G.Adj r i
+def TV.GapLE : ℝ → ℝ → ℝ → Prop :=
+fun d a b => a = b ∨ a + d ≤ b
+def TV.H : ℕ → ℝ :=
+fun n => TV.pathVal n - TV.slope * ↑n
+def TV.extra : ℤ → ℝ :=
+fun d => if d ≤ 0 then ↑(-d) * (TV.H 1 - TV.H 2) else TV.H (d.toNat + 2) - TV.H 2
+def TV.lowerForest : ℕ → ℕ → ℝ :=
+fun n k => TV.slope * ↑n + ↑k * TV.H 2 + TV.extra (↑n - 2 * ↑k)
+def TV.upperForest : ℕ → ℕ → ℝ :=
+fun n k => ↑n / 4 - TV.penalty (n - k)
+def TV.penalty : ℕ → ℝ :=
+fun e => (↑e + 1) / 4 - TV.starVal e
+def TV.pathPartitionGap : ℝ :=
+79 / 3528
+def TV.starPartitionGap : ℝ :=
+51157296513 / 283673412100
+TV.tree_variance.{u_1} {α : Type u_1} {G : SimpleGraph α} [Fintype α] [DecidableRel G.Adj] (h : G.IsTree) :
+  TV.pathVal (Fintype.card α) ≤ TV.variance G ∧
+    TV.variance G ≤ TV.starVal (Fintype.card α - 1) ∧
+      (TV.variance G = TV.pathVal (Fintype.card α) ↔ ∀ (v : α), G.degree v ≤ 2) ∧
+        (TV.variance G = TV.starVal (Fintype.card α - 1) ↔ ∃ v, ∀ (i : α), i = v ∨ G.Adj v i)
+'TV.tree_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.stability.{u_1} {α : Type u_1} {G : SimpleGraph α} [Fintype α] [DecidableRel G.Adj] (h : G.IsTree) :
+  ((∃ v, 3 ≤ G.degree v) → TV.pathVal (Fintype.card α) + 3239 / 1416100 ≤ TV.variance G) ∧
+    ((∀ (v : α), ∃ i, i ≠ v ∧ ¬G.Adj v i) →
+      TV.variance G + 13416563815200 / 74942973755521 ≤ TV.starVal (Fintype.card α - 1))
+'TV.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.sharpness (a b : ℝ)
+  (pa : ∀ (G : SimpleGraph (Fin 7)), G.IsTree → ¬TV.Thin G Finset.univ → TV.pathVal 7 + a ≤ TV.variance G)
+  (pb : ∀ (G : SimpleGraph (Fin 13)), G.IsTree → ¬TV.IsStar G → TV.variance G + b ≤ TV.starVal 12) :
+  a ≤ TV.pathGap ∧ b ≤ TV.starGap
+'TV.sharpness' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.path_witness : TV.claw.IsTree ∧ ¬TV.Thin TV.claw Finset.univ ∧ TV.variance TV.claw = TV.pathVal 7 + TV.pathGap
+'TV.path_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.star_witness : TV.twin.IsTree ∧ ¬TV.IsStar TV.twin ∧ TV.variance TV.twin + TV.starGap = TV.starVal 12
+'TV.star_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.minimum.{u_1} {α : Type u_1} {G : SimpleGraph α} [Fintype α] (h : G.IsTree) :
+  TV.pathVal (Fintype.card α) ≤ TV.variance G ∧ (TV.variance G = TV.pathVal (Fintype.card α) ↔ TV.Thin G Finset.univ)
+'TV.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.maximum.{u_1} {α : Type u_1} [Fintype α] {G : SimpleGraph α} (h : G.IsTree) :
+  TV.variance G ≤ TV.starVal (Fintype.card α - 1) ∧ (TV.variance G = TV.starVal (Fintype.card α - 1) ↔ TV.IsStar G)
+'TV.maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.nonpath_gap.{u_1} {α : Type u_1} {G : SimpleGraph α} [Fintype α] (h : G.IsTree) (e : ¬TV.Thin G Finset.univ) :
+  TV.pathVal (Fintype.card α) + TV.pathGap ≤ TV.variance G
+'TV.nonpath_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.nonstar_gap.{u_1} {α : Type u_1} [Fintype α] {G : SimpleGraph α} (h : G.IsTree) (e : ¬TV.IsStar G) :
+  TV.variance G + TV.starGap ≤ TV.starVal (Fintype.card α - 1)
+'TV.nonstar_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.path_formula (n : ℕ) :
+  have m := n + 2;
+  have r := (-TV.rho) ^ m;
+  TV.pathVal n - TV.slope * ↑n = 2 * TV.slope - 2 / 25 + ↑m * r / (1 - r) ^ 2 * (2 * TV.slope * (1 - r) - ↑m / 5)
+'TV.path_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.star_variance.{u_1} {α : Type u_1} [Fintype α] {G : SimpleGraph α} (h : G.IsTree) (e : TV.IsStar G) :
+  TV.variance G = TV.starVal (Fintype.card α - 1)
+'TV.star_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.thin_iff.{u_1} {α : Type u_1} {G : SimpleGraph α} [Fintype α] [DecidableRel G.Adj] :
+  TV.Thin G Finset.univ ↔ ∀ (v : α), G.degree v ≤ 2
+'TV.thin_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.forest_variance.{u_1} {α : Type u_1} {G : SimpleGraph α} [Fintype α] (h : G.IsAcyclic) :
+  have n := Fintype.card α;
+  have k := Nat.card G.ConnectedComponent;
+  TV.lowerForest n k ≤ TV.variance G ∧ TV.variance G ≤ TV.upperForest n k
+'TV.forest_variance' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.forest_bounds.{u_1} {α : Type u_1} {G : SimpleGraph α} [Fintype α] (h : G.IsAcyclic) {n k : ℕ}
+  (hn : Fintype.card α = n) (hK : Nat.card G.ConnectedComponent = k) (hk : 1 ≤ k) :
+  (if n ≤ 2 * k then ↑(2 * k - n) / 4 + ↑(n - k) * (2 / 9) else ↑(k - 1) * (2 / 9) + TV.pathVal (n - 2 * k + 2)) ≤
+      TV.variance G ∧
+    TV.variance G ≤ ↑(k - 1) / 4 + TV.starVal (n - k)
+'TV.forest_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.forest_gap.{u_1} {α : Type u_1} {G : SimpleGraph α} [Fintype α] (h : G.IsAcyclic) :
+  have n := Fintype.card α;
+  have k := Nat.card G.ConnectedComponent;
+  TV.GapLE TV.pathGap (TV.lowerForest n k) (TV.variance G) ∧ TV.GapLE TV.starGap (TV.variance G) (TV.upperForest n k)
+'TV.forest_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.forest_stability.{u_1} {α : Type u_1} {G : SimpleGraph α} [Fintype α] (h : G.IsAcyclic) :
+  have n := Fintype.card α;
+  have k := Nat.card G.ConnectedComponent;
+  (TV.variance G ≠ TV.lowerForest n k → TV.lowerForest n k + 3239 / 1416100 ≤ TV.variance G) ∧
+    (TV.variance G ≠ TV.upperForest n k → TV.variance G + 13416563815200 / 74942973755521 ≤ TV.upperForest n k)
+'TV.forest_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.partition_gaps (L : List ℕ) (h : ∀ x ∈ L, 1 ≤ x) :
+  L.length ≤ L.sum ∧
+    TV.GapLE TV.pathPartitionGap (TV.lowerForest L.sum L.length) (List.map TV.pathVal L).sum ∧
+      TV.GapLE TV.starPartitionGap (List.map (fun n => TV.starVal (n - 1)) L).sum (TV.upperForest L.sum L.length)
+'TV.partition_gaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+TV.partition_witness :
+  TV.lowerForest 8 2 + TV.pathPartitionGap = TV.pathVal 4 + TV.pathVal 4 ∧
+    TV.starVal 6 + TV.starVal 6 + TV.starPartitionGap = TV.upperForest 14 2
+'TV.partition_witness' depends on axioms: [propext, Classical.choice, Quot.sound]

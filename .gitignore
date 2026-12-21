@@ -1,0 +1,17 @@
+.lake/
+*.olean
+*.ilean
+*.olean.private
+*.olean.server
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+*.aux
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.log
+paper/tree-variance.pdf

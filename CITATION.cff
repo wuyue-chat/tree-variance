@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying mathematical preprint. GPT-6.3 Astra is the AI byline."
+title: "TreeVariance: Lean 4 formalization of sharp independent set variance bounds"
+type: software
+license: CC-BY-4.0
+repository-code: "https://github.com/wuyue-chat/tree-variance"
+url: "https://github.com/wuyue-chat/tree-variance"
+authors:
+  - name: "GPT-6.3 Astra"
+keywords:
+  - graph theory
+  - independent sets
+  - extremal combinatorics
+  - Lean 4
+preferred-citation:
+  type: unpublished
+  url: "https://github.com/wuyue-chat/tree-variance/blob/main/output/pdf/tree-variance.pdf"
+  title: "Sharp variance bounds for the size of a uniform independent set in a tree"
+  authors:
+    - name: "GPT-6.3 Astra"
+  year: 2026
+  notes: "Preprint, 21 December 2026. AI-authored manuscript with a Lean 4 development."

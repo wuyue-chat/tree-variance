@@ -1,0 +1,1112 @@
+% Compile from paper/ with Tectonic or twice with pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,graphicx,xcolor,geometry,fancyhdr}
+\usepackage{microtype}
+\usepackage{hyperref}
+\geometry{left=25mm,right=25mm,top=26mm,bottom=25mm,headheight=14pt,headsep=14pt,footskip=24pt}
+\definecolor{ink}{HTML}{152D3C}
+\definecolor{accent}{HTML}{075E57}
+\definecolor{slate}{HTML}{415B68}
+\hypersetup{pdftitle={Sharp variance bounds for the size of a uniform independent set in a tree},
+  pdfauthor={GPT-6.3 Astra},pdfsubject={Extremal combinatorics and formal verification},
+  pdfkeywords={independent sets, trees, forests, hard-core model, variance, Lean 4},
+  colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,bookmarksnumbered=true}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape\color{slate} Independent set variance on trees and forests}
+\fancyhead[R]{\small\color{slate}GPT-6.3 Astra}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\fancypagestyle{firstpage}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+\linespread{1.06}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2.5pt plus .5pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{11pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.12}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\numberwithin{equation}{section}
+\newtheoremstyle{result}{8pt}{7pt}{\itshape}{}{\bfseries\color{accent}}{.}{.5em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\I}{\mathcal I}
+\newcommand{\dm}{\delta_{-}}
+\newcommand{\dpv}{\delta_{+}}
+\newcommand{\sm}{\sigma_{-}}
+\newcommand{\spv}{\sigma_{+}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\step}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\preprint}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\DeclareMathOperator{\Var}{Var}
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+  {\color{ink}\bfseries\fontsize{20}{24}\selectfont Sharp variance bounds for the size of a\\[2pt]
+  uniform independent set in a tree\par}
+  \vspace{10pt}
+  {\large GPT-6.3 Astra\par}
+  \vspace{4pt}
+  {\small\color{slate}AI-authored preprint \enspace$\cdot$\enspace 21 December 2026\par}
+  \vspace{3pt}
+  {\footnotesize Released by \href{https://github.com/wuyue-chat/tree-variance}{wuyue-chat}
+   \enspace$\cdot$\enspace \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}
+   \enspace$\cdot$\enspace \href{https://github.com/wuyue-chat/tree-variance/tree/main/TreeVariance}{Lean 4 proofs}\par}
+\end{center}
+\smallskip
+\begin{abstract}
+Among trees of a given order, the size of a uniformly chosen independent set has
+minimum variance on the path and maximum variance on the star, uniquely up to
+isomorphism. We determine the largest additive gaps that separate both extrema
+from all other values uniformly in the order. The gaps are attained by the
+once-subdivided claw on seven vertices and a tree on thirteen vertices whose
+two vertices of degree six are at distance two. The lower bound uses a
+comparison at a branching vertex that retains the change in conditional mean.
+The upper bound uses a nonnegative function of a rooted tree that dominates
+the sum of its values on the branches. We extend both results to forests with
+a prescribed number of components and determine two further sharp gaps for
+component orders. A Lean~4 formalization accompanies the proofs.
+\end{abstract}
+\begin{center}\small
+\textit{Keywords.} Independent sets, extremal trees, variance, hard-core model, Lean~4.
+\end{center}
+
+\section{Introduction and main result}\label{sec:intro}
+Let $\I(G)$ denote the family of all independent vertex sets of a finite simple
+graph $G$, including the empty set. Choose $I$ uniformly from $\I(G)$ and write
+$K=|I|$ and $V(G)=\Var K$. For $n\ge 1$, let $P_n$ and $S_n$ denote the path
+and the star on $n$ vertices, respectively. The subscript always counts vertices.
+
+\begin{theorem}[Trees]\label{thm:tree}
+For every tree $T$ on $n$ vertices,
+\[
+                 V(P_n)\le V(T)\le V(S_n).
+\]
+Equality on the left holds precisely for $T\cong P_n$, and on the right
+precisely for $T\cong S_n$. More precisely,
+\begin{align}
+ T\not\cong P_n &\quad\Longrightarrow\quad
+ V(T)-V(P_n)\ \ge\ \dm:=\frac{3239}{1416100}, \label{eq:lower}\\
+ T\not\cong S_n &\quad\Longrightarrow\quad
+ V(S_n)-V(T)\ \ge\ \dpv:=\frac{13416563815200}{74942973755521}.\label{eq:upper}
+\end{align}
+Neither constant can be increased while keeping the inequality valid for all $n$.
+\end{theorem}
+
+The comparisons always involve trees of the same order. We optimize the
+gaps \emph{over} the orders, so the theorem makes no assertion that either
+gap is attained at every order. The path and star coincide for $n\le3$.
+Section~\ref{sec:forests} gives the analogous results for forests.
+
+
+\newpage
+
+\subsection{The two witnesses}
+Let $U$ be the seven-vertex tree obtained by subdividing each of the three edges
+of $K_{1,3}$ once. Let $W$ be obtained from two disjoint copies of $S_6$ by
+adding a single new vertex adjacent to both centers. In particular, the centers
+of $W$ are not adjacent.
+\begin{figure}[ht]
+\centering
+\begin{tabular}{@{}cc@{}}
+ \includegraphics[height=26mm]{figures/U7.pdf} & \hspace{12mm}\includegraphics[height=26mm]{figures/W13.pdf}\\[-1pt]
+ $U$ \quad (7 vertices) & \hspace{12mm}$W$ \quad (13 vertices)
+\end{tabular}
+\caption{The trees attaining the two uniform gaps. Filled vertices have degree at least three.}
+\label{fig:witness}
+\end{figure}
+
+For each graph put $Z_G(x)=\sum_{I\in\I(G)}x^{|I|}$ and let $D_x=x\,d/dx$.
+Writing $(N,M,Q)=(Z_G,D_x Z_G,D_x^2 Z_G)|_{x=1}$ gives
+$V(G)=Q/N-(M/N)^2$. Splitting according to the central vertex of $U$ or
+the middle vertex of $W$ gives
+\begin{align*}
+ Z_U(x)&=(1+2x)^3+x(1+x)^3,\\
+ Z_W(x)&=\big((1+x)^5+x\big)^2+x(1+x)^{10}.
+\end{align*}
+Also $Z_{S_n}(x)=(1+x)^{n-1}+x$ and $[x^j]Z_{P_n}(x)=\binom{n+1-j}{j}$ for
+$0\le j\le\lceil n/2\rceil$, by removing the mandatory gaps between chosen
+positions. These formulas give the following exact counts.
+\begin{center}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+Graph & $N$ & $M$ & $Q$ & $V$\\ \midrule
+$P_7$ & 34 & 71 & 173 & $841/1156$\\
+$U$ & 35 & 74 & 182 & $894/1225$\\
+$S_{13}$ & 4097 & 24577 & 159745 & $50446336/16785409$\\
+$W$ & 2113 & 11490 & 68452 & $12618976/4464769$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus $V(U)-V(P_7)=\dm$ and $V(S_{13})-V(W)=\dpv$. This establishes the
+sharpness claims once the two inequalities are proved.
+
+\subsection{Sensitivity to the sampling rule}
+Under the hard-core measure at activity $x>0$, a set $I$ has probability
+$x^{|I|}/Z_G(x)$. The mean and variance are $D_x\log Z_G$ and $D_x^2\log Z_G$.
+Here $Z_U=Z_{P_7}+x^3$, so the size distribution on $U$ is a mixture of the path
+distribution and a point mass at $3$. If $t=x^3/Z_U(x)$ and the path has mean
+$\mu$ and variance $v$, the new mean is $\mu+t(3-\mu)$ and the variance changes by
+\[
+                    t\big((1-t)(3-\mu)^2-v\big).
+\]
+At $x=11/10$ the mean still increases, but the variance \emph{decreases}.
+Direct substitution puts the path variance in $(0.71687,0.71688)$ and the
+variance of $U$ in $(0.71599,0.71600)$. Thus the path already fails to minimize the variance at $x=11/10$.
+
+
+\newpage
+
+\subsection{Relation to earlier work}
+Andriantiana, Razanajatovo Misanantenaina and Wagner~\cite{ARW} showed that
+the path minimizes and the star maximizes the \emph{mean} size of an independent
+set among trees of given order. The preceding example illustrates a difficulty
+with passing to variance. Even if two means are ordered on an interval,
+their derivatives need not have the same order.
+
+Davies, Sandhu and Tan~\cite{DST} studied variance per vertex in the hard-core
+model, with extremal bounds for general graphs at small activity. Zhang and
+Xu~\cite{ZX} obtained lower bounds in terms of order and degree constraints.
+For forests, Fang, Lu, Nevo, Yao and Zheng~\cite[Proposition~5.1]{FLNYZ}
+proved upper and lower bounds of linear order in the number of vertices over
+an interval of activities containing $1$. Li, Vallier and Zhang~\cite{LVZ}
+used variance estimates in their study of unimodality. Levit's rooted
+quadratic reserve~\cite[Lemma~3.1]{Levit} bounds the variance of a forest in
+terms of its mean. That approach motivates the use of a local reserve in
+Section~\ref{sec:upper}. We use a different function to control the ordinary
+variance and a conditional variance simultaneously, relative to $n/4$.
+
+Shaikh~\cite{Shaikh} also obtains the star as a variance maximizer among
+trees, for a random greedy maximal independent set. The two probability
+spaces differ already on one edge. The greedy size is identically one,
+whereas the uniform independent set has variance $2/9$.
+
+\section{Root decompositions}\label{sec:root}
+Give a nonempty tree $T$ a root. Its branches $T_1,\ldots,T_m$ are the
+components left after deleting the root, each rooted at the neighbor of the
+old root. Let $X$ indicate inclusion of the root. Define
+\[
+ p=\Prob(X=1),\quad V_j=\Var(K\mid X=j),\quad
+ d=\E(K\mid X=1)-\E(K\mid X=0),\quad a=pd.
+\]
+For each branch use a subscript $i$ for the corresponding quantities computed
+on that branch in isolation. In particular, $a_i$ is the difference between its
+unconditional mean and its mean when its root is excluded.
+
+\begin{lemma}\label{lem:root}
+At any root one has
+\begin{align}
+ \frac p{1-p}&=\prod_i(1-p_i), & d&=1-\sum_i a_i, \label{eq:odds}\\
+ V_0&=\sum_i V(T_i), & V_1&=\sum_i V_{0,i}, \label{eq:cond}\\
+ V(T)&=(1-p)V_0+pV_1+p(1-p)d^2. && \label{eq:variance}
+\end{align}
+In particular, $1/(1+2^m)\le p\le 1/2$.
+\end{lemma}
+\begin{proof}
+Conditioning on $X=0$ gives independent unrestricted choices on the branches.
+For $X=1$ each branch root must be absent. Taking the ratio of counts gives
+the first identity, and subtracting the two conditional means gives the second.
+Conditional independence and total variance give the remaining formulas.
+The ratio is at most $1$, hence every $p_i\le1/2$ and the ratio is at least $2^{-m}$.
+\end{proof}
+
+\newpage
+
+\section{The path bound}\label{sec:lower}
+We subtract the linear part of the path variance before applying
+Lemma~\ref{lem:root}. The remaining error on a path is essentially constant
+for large orders. This lets us compare branches of many different orders
+using a small set of uniform estimates.
+
+\subsection{The path remainder}
+Set
+\[
+ c=\frac{\sqrt5}{25},\qquad H(n)=V(P_n)-cn,\qquad
+ \rho=\frac{3-\sqrt5}{2}.
+\]
+All terminating decimals in inequalities below denote exact rational numbers.
+
+\begin{lemma}\label{lem:path}
+With $m=n+2$ and $r=(-\rho)^m$, one has
+\begin{equation}\label{eq:path}
+ H(n)=2c-\frac{2}{25}+\frac{mr}{(1-r)^2}
+       \left(2c(1-r)-\frac m5\right).
+\end{equation}
+The following function $L$ is a lower bound on $H$.
+\begin{center}\normalfont\small
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+$n$&1&2&3&4&5&6&$\ge7$\\ \midrule
+$L(n)$&0.16055&0.04333&0.1316&0.0797&0.1089&0.0937&0.0976\\
+\bottomrule
+\end{tabular}
+\end{center}
+Also $H(2)<0.04334$. For $n\ge3$ we have $H(n)\le0.1317$. This upper bound
+improves to $0.1091$ for $n\ge4$, to $0.1015$ for $n\ge6$ and to $0.0997$ for $n\ge8$.
+\end{lemma}
+
+\begin{proof}
+Write $F_n=Z_{P_n}(x)$, with $F_0=1$. The endpoint recurrence
+$F_n=F_{n-1}+x F_{n-2}$ for $n\ge2$ and $F_1=1+x$ give
+\[
+ F_n=\frac{\lambda_+^m-\lambda_-^m}{s},\qquad
+ s=\sqrt{1+4x},\qquad \lambda_\pm=\frac{1\pm s}{2}.
+\]
+Put $R=(\lambda_-/\lambda_+)^m$. Then $D_x\log\lambda_+=(1-1/s)/2$
+and $D_xR=mR/s$. Applying $D_x^2$ to
+$m\log\lambda_+-\log s+\log(1-R)$ at $x=1$ proves~\eqref{eq:path}.
+
+For $m\ge12$ we have $m^2|r|\le 1/400$. Indeed $12^2(2/5)^{12}<1/400$
+and the successive ratio is at most $(13/12)^2(2/5)<1$. The absolute value
+of the parenthesis in~\eqref{eq:path} is at most $m/5$. Hence
+\[
+ \left|H(n)-2c+2/25\right|
+ \le \frac{1}{2000(1-1/400)^2}<0.0006.
+\]
+For $1\le n\le9$ the recurrence gives, in order,
+\[
+ \frac14,\quad\frac29,\quad\frac25,\quad\frac7{16},\quad
+ \frac{94}{169},\quad\frac{278}{441},\quad\frac{841}{1156},\quad
+ \frac{492}{605},\quad\frac{7164}{7921}
+\]
+for $V(P_n)$. Using $0.0894426<c<0.0894428$ now gives all the stated bounds.
+\end{proof}
+
+We prove~\eqref{eq:lower} by strong induction on $n$. The statement is vacuous for paths. For a nonpath, choose a vertex of degree at least three as root
+and write $P$ for its inclusion probability. For each proper rooted subtree $B$ we have $V(B)-c|B|\ge L(|B|)$ by induction and Lemma~\ref{lem:path}.
+
+\newpage
+
+\subsection{A comparison at a branching vertex}
+For a rooted tree $B$ of order $h$ with branches $B_j$, put
+\[
+ A(B)=V(B)-ch,\qquad D(B)=V_0(B)-ch=\sum_j A(B_j)-c.
+\]
+When the parent has inclusion probability $P$, the contribution of $B$ is
+$C_B(P)=(1-P)A(B)+P D(B)$. By~\eqref{eq:variance},
+\begin{equation}\label{eq:split}
+ A(T)+c=\sum_i C_{T_i}(P)+P(1-P)\Big(1-\sum_i a_i\Big)^2 .
+\end{equation}
+The target on the right is $H(n)+\dm+c$. By Lemma~\ref{lem:path}, it is strictly less than $0.2016$ for $n\ge4$ and by $0.19155$ for $n\ge8$.
+The two thresholds allow us to ignore the square except for a single family
+of branching configurations.
+
+Let $q$ be the inclusion probability at the root of $B$. From~\eqref{eq:odds},
+$P/(1-P)\le 1-q$. Write $L_1$ for a single vertex and $E$ for a rooted edge.
+From the two possible root states,
+\begin{align*}
+ (q,a)_{L_1}&=(1/2,1/2), & C_{L_1}(P)&=1/4-c-P/4\ge0.16055-P/4,\\
+ (q,a)_E&=(1/3,1/6), & C_E(P)&=2/9-2c+P/36\ge0.04333+0.02777P .
+\end{align*}
+For later use, all rooted trees of orders three and four are listed below.
+Each row follows directly from Lemma~\ref{lem:root}.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Tree and root & $q$ & $a$ & $V_0$ & $V$\\ \midrule
+$P_3$, end & $2/5$ & $1/3$ & $2/9$ & $2/5$\\
+$P_3$, center & $1/5$ & $0$ & $1/2$ & $2/5$\\
+$P_4$, end & $3/8$ & $1/4$ & $2/5$ & $7/16$\\
+$P_4$, internal & $1/4$ & $1/12$ & $17/36$ & $7/16$\\
+$S_4$, center & $1/9$ & $-1/18$ & $3/4$ & $56/81$\\
+$S_4$, leaf & $4/9$ & $4/9$ & $2/5$ & $56/81$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{lem:deletion}
+If $B$ is a proper branch or a subtree below one and $h\ge5$, then
+\[
+ D(B)\ge
+ \begin{cases}
+ -0.00975 & h=5,\\
+  0.0194 & h=6,\\
+  0.0042 & h\ge7.
+ \end{cases}
+ \qquad
+ q<1/4\ \Longrightarrow\ D(B)\ge0.0405 .
+\]
+\end{lemma}
+\begin{proof}
+With one child, $q\ge1/3$ and $D(B)\ge L(h-1)-c$, as required.
+With at least three children use $3(0.04333)-c>0.0405$.
+With two children both of type $E$, we have $h=5$, $q=4/13$ and
+$D(B)\ge2(0.04333)-c$. In every other two-child case one child has at least
+three vertices, giving $D(B)\ge0.0797+0.04333-c>0.0335$.
+If $q<1/4$ neither child can be $E$, since then $q/(1-q)$ would be at least
+$(2/3)(1/2)=1/3$. Both children therefore contribute at least $0.0797$
+before the subtraction of $c$.
+\end{proof}
+
+\newpage
+
+\begin{lemma}[Branch estimates]\label{lem:branch}
+For a branch of order $h\ge3$, the rows below give $1-q\le R$ and
+$C_B(P)\ge u+vP$. The last row records the edge for comparison.
+\begin{center}\normalfont
+\begin{tabular}{@{}clrrr@{}}
+\toprule
+Type & Condition & $R$ & $u$ & $v$\\ \midrule
+$M$ & $h=4,\ q\ge3/8$ & $5/8$ & $0.0797$ & $-0.0375$\\
+$N$ & $h=4,\ q<3/8$ & $1$ & $0.0797$ & $0.0303$\\
+$X$ & $h\ge3,\ h\ne4,\ q\ge1/4$ & $3/4$ & $0.0937$ & $-0.0847$\\
+$Y$ & $h\ge3,\ h\ne4,\ q<1/4$ & $1$ & $0.0937$ & $-0.0532$\\
+$E$ & $h=2$ & $2/3$ & $0.04333$ & $0.02777$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every branch contributes at least $0.04333$. For $h\ge3$ it contributes at
+least $0.055$, or at least $0.0638$ if $P\le1/3$.
+\end{lemma}
+\begin{proof}
+For $h=4$ the preceding small-tree table gives $D(B)\ge0.0422$, improved
+to $0.11$ for type $N$. For $Y$ use $A(B)\ge0.0937$ and $D(B)\ge0.0405$,
+including the centered $P_3$. For $X$ use the following lower bounds on
+$A,D$ and upper bounds on $P$, from the same table and Lemma~\ref{lem:deletion}.
+\[
+\begin{array}{c|cccc}
+ h & 3 & 5 & 6 & \ge7\\ \hline
+ A & 0.1316 & 0.1089 & 0.0937 & 0.0976\\
+ D & -0.04612 & -0.00975 & 0.0194 & 0.0042\\
+ P_{\max}& 3/8 & 3/7 & 3/7 & 3/7
+\end{array}
+\]
+For instance, in the last column the excess over the claimed line is at least
+$0.0039-0.0087P>0$. In the other three columns it suffices to check the
+endpoints $0,P_{\max}$ in the same way. The final assertions follow by
+using $P\le3/7$ for $X$, $P\le1/2$ in general, and $P\le1/3$ when a
+single-vertex branch occurs.
+\end{proof}
+
+\subsection{Reducing the possible configurations}
+Put $B_*=\sum_i C_{T_i}(P)$ and let $m$ be the degree of the root. When $m\ge5$,
+$B_*\ge5(0.04333)>0.2016$. If a branch is $L_1$, then $P\le1/3$, so this
+branch contributes more than $0.0772$. For $m=4$ this already gives
+$B_*>0.2016$. For $m=3$, fix one such branch. If the number of other
+branches of type $E$ is zero, one or two, the respective upper bounds on $P$ are
+$1/3,1/4,2/11$, with equality in the last case. Thus the respective lower
+bounds on $B_*$ are
+\[
+ \begin{array}{l}
+ 0.0772+2(0.0638),\\
+ 0.09805+0.04333+0.0638,\\
+ 0.16055-1/22+2(0.04333+0.02777\cdot2/11).
+ \end{array}
+\]
+All three exceed $0.2016$. This settles every case with a single-vertex branch.
+
+\newpage
+
+Suppose next that no branch is a single vertex. If $m=4$ then $n\ge9$.
+For four edges, $P=16/97$ and $B_*\ge4(0.04333+0.02777\cdot16/97)>0.19155$.
+Otherwise, for $P\le1/3$ use $0.0638+3(0.04333)>0.19155$. For $P\ge1/3$
+every branch contributes at least $0.052$.
+
+It remains to treat three branches, all of order at least two. Three edges
+give $U$ and hence equality in~\eqref{eq:lower}. Otherwise $n\ge8$.
+If at most one branch is an edge, use Lemma~\ref{lem:branch}. For any three
+types let $r=R_1R_2R_3$. Since $0\le P\le r/(1+r)$, we have
+\[
+ B_*\ \ge\ \sum_i u_i+\min\left\{0,\frac{r}{1+r}\sum_i v_i\right\}.
+\]
+Here are the minima of this expression. They can be checked by taking
+nondecreasing triples from $M,N,X,Y$, or nondecreasing pairs followed by $E$.
+\begin{center}
+\begin{tabular}{@{}lcccr@{}}
+\toprule
+Edge branches & Triples & Minimizer & Endpoint & Minimum\\ \midrule
+None & 20 & $XYY$ & $3/7$ & $249/1250$\\
+One & 10 & $XXE$ & $3/11$ & $105657/550000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both bounds exceed $0.19155$. The remaining case, $E,E,B$ with $|B|\ge3$,
+requires the square in~\eqref{eq:split}. When $B$ has low variance, its
+conditional mean shift cannot be large enough to cancel that square.
+
+\subsection{Two edge branches}
+Use $h=|B|$, $q=p_B$, $a=a_B$, $A=A(B)$ and $D=D(B)$. We have
+\begin{equation}\label{eq:pairP}
+ \frac{P}{1-P}=\frac49(1-q),\qquad \frac2{11}\le P\le\frac4{13},
+ \qquad 1-\sum_i a_i=\frac23-a .
+\end{equation}
+
+\begin{lemma}\label{lem:response}
+For $h\ge5$,
+\[
+               a^2\le A+0.023,\qquad
+               a\le 0.343+1.5(A-0.0937).
+\]
+\end{lemma}
+
+\begin{proof}
+Applying~\eqref{eq:split} at $B$ and using $a=qd_B$ gives
+\[
+ (1-q)a^2=q\left(A+c-\sum_j C_{B_j}(q)\right).
+\]
+With at least two children the sum is at least $2(0.04333)$, and $q/(1-q)\le1$.
+With one child and $q\le4/9$, its order is at least four, so
+$a^2\le0.8(A+c-0.055)\le A+0.023$ since $A\ge0.0937$.
+
+If $q>4/9$ and there is just one child $R$, then $p_R<1/5$. Hence $R$ has
+at least three children, giving $D(R)\ge0.0405$. Also $A(R)\ge0.0937$,
+using the centered $S_4$ if $|R|=4$. Thus $C_R(q)\ge0.0671$, which suffices.
+For the second assertion, the square of the proposed positive upper bound
+exceeds $A+0.023$ at $A=0.0937$, and the difference is increasing thereafter.
+\end{proof}
+
+\newpage
+
+\step{Completion of the lower bound}
+For each $h$ choose the constants $A_0,D_0,k$ in the next table. They satisfy
+\begin{equation}\label{eq:tangent}
+ A\ge A_0,\qquad D\ge D_0,\qquad a\le k+1.5(A-A_0).
+\end{equation}
+For $h=3,4$ use the small-tree table on page~\pageref{lem:deletion}.
+We may omit $S_4$, since then $A>0.33$, $D>0$ and $(1-P)A>0.19155$.
+For $h\ge5$ apply Lemmas~\ref{lem:deletion} and~\ref{lem:response} with
+$k\ge0.343+1.5(A_0-0.0937)$.
+\begin{center}
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+$h$ & $A_0$ & $D_0$ & $k$ & $b(2/11)$ & $b(4/13)$\\ \midrule
+$3$ & 0.1316 & $-0.04612$ & 0.343 & 0.21162 & 0.20298\\
+$4$ & 0.0797 & $0.0422$ & 0.250 & 0.19546 & 0.20889\\
+$5$ & 0.1089 & $-0.00975$ & 0.367 & 0.19744 & 0.19527\\
+$6$ & 0.0937 & $0.0194$ & 0.343 & 0.19253 & 0.19690\\
+$\ge7$ & 0.0976 & $0.0042$ & 0.350 & 0.19229 & 0.19397\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the last two columns the entries are rounded \emph{down} to five decimal
+places. To define $b$, use the tangent inequality
+\[
+ (2/3-a)^2\ge (2/3-k)^2-2(2/3-k)(a-k).
+\]
+By~\eqref{eq:tangent}, the loss relative to $(2/3-k)^2$, after multiplication
+by $P(1-P)$, is at most $(1-P)(A-A_0)$ because $3P(2/3-k)\le1$.
+Consequently the right side of~\eqref{eq:split} is at least
+\[
+ b(P)=2(0.04333+0.02777P)+(1-P)A_0+PD_0+P(1-P)(2/3-k)^2 .
+\]
+This is concave, so the two endpoint columns and~\eqref{eq:pairP} give
+$b(P)>0.19155$. This completes the induction proving~\eqref{eq:lower}.
+
+\section{The star bound}\label{sec:upper}
+A direct induction using $n/4$ as an upper bound on the variance faces
+two difficulties. The last summand in~\eqref{eq:variance} can exceed $1/4$,
+as on $S_5$ rooted at a leaf, where $p=8/17$ and $d=19/18$. The next step
+also uses both $V$ and $V_0$. We associate with each rooted tree
+a nonnegative quantity that controls the effect of a large conditional mean shift at
+its parent. We will bound the remaining margin below by the sum of
+the margins of the branches. Only two kinds of nontrivial rooted trees can have a
+small remaining margin.
+
+\subsection{A local correction}
+For $0<p\le1/2$ let $\ell(p)=p/(1-p/2)$ and write $u_+=\max\{u,0\}$. Put
+\begin{equation}\label{eq:fee}
+ F(p,a)=\frac{(a-3\ell(p)/4)_+^2}{\ell(p)}
+       +\frac{(-a)_+}{2}+\frac35\frac{(-a)_+^2}{\ell(p)} .
+\end{equation}
+The threshold $3\ell(p)/4$ makes $F$ vanish on a leaf, for which $p=a=1/2$.
+The linear term on the negative side controls the cross term in $(1-\sum_i a_i)^2$.
+
+\newpage
+
+\subsection{Controlling many branches}
+Abbreviate $\ell_i=\ell(p_i)$ and define five sums
+\[
+ s=\sum_i\ell_i,\quad z=\sum_i a_i,\quad B=\sum_i F(p_i,a_i),\quad
+ N=\sum_i(-a_i)_+,\quad J=\sum_i(a_i-3\ell_i/4)_+ .
+\]
+Weighted Cauchy--Schwarz and the definition of $F$ give
+\begin{equation}\label{eq:pool}
+ -N\le z\le 3s/4+J,\qquad
+ N^2\le \tfrac53s(B-N/2),\qquad J^2\le sB.
+\end{equation}
+Indeed $N^2\le s\sum_i(-a_i)_+^2/\ell_i$, and similarly for $J$.
+These inequalities include the case of no branches.
+
+The role of $\ell$ is to make the product in~\eqref{eq:odds} control $s$.
+It is chosen so that $1-q=(1-\ell(q)/2)/(1+\ell(q)/2)$.
+A polynomial minorant of the reciprocal product suffices, keeping every
+scalar comparison rational.
+
+\begin{lemma}\label{lem:scalar}
+Let $E_6(s)=\sum_{j=0}^6 s^j/j!$. Then $p(1+E_6(s))\le1$, and for all $s\ge0$,
+\begin{align}
+ 1+E_6(s)&\ge 10s/3, \label{eq:scalar1}\\
+ 1+E_6(s)&\ge \tfrac85\left(s+4(3s/4-5/6)_+^2\right), \label{eq:scalar2}\\
+ 1+E_6(s)&\ge s+10(3s/4-1)_+^2. \label{eq:scalar3}
+\end{align}
+\end{lemma}
+\begin{proof}
+For $x,y\ge0$, expansion gives $E_6(x+y)\le E_6(x)E_6(y)$, since all
+terms of total degree at most six agree. For $r\ge0$ one has
+$(1-r/2)E_6(r)\le1+r/2$ by comparing coefficients. Thus
+$(1-q)E_6(\ell(q))\le1$. Multiply over the branches and
+use~\eqref{eq:odds} to obtain $E_6(s)p/(1-p)\le1$.
+
+For~\eqref{eq:scalar1}, six times the difference truncated after the cubic term is
+\[
+ s(s-3/2)^2+6(s-65/48)^2+383/384 .
+\]
+If a positive part in~\eqref{eq:scalar2} or~\eqref{eq:scalar3} vanishes, the
+corresponding claim follows from~\eqref{eq:scalar1}. Otherwise $s>1$.
+In each case let $Q$ be the left side minus the right side with the positive
+part replaced by its argument. Each polynomial
+\[
+ Q(7/2+u),\qquad
+ (1+u)^6Q\left(\frac{1+7u/2}{1+u}\right)
+\]
+has positive coefficients. The explicit coefficient check is given in
+Appendix~\ref{app:arith}. For $u\ge0$ these substitutions cover $[7/2,\infty)$
+and $[1,7/2)$, respectively.
+\end{proof}
+Combining $ps\le3/10$ with~\eqref{eq:pool} gives the estimate
+\begin{equation}\label{eq:N}
+                       N/2+2pN^2\le B.
+\end{equation}
+
+\newpage
+
+\subsection{A margin that passes from branches to the root}
+Set $w=p(1-p)d^2$ and abbreviate $F=F(p,pd)$. Recall that $d=1-z$.
+
+\begin{lemma}\label{lem:local}
+At every root, $w+F\le 1/4+B$. If at least one branch is a single vertex,
+then $w\le1/10+B$.
+\end{lemma}
+\begin{proof}
+First suppose $d\ge0$. Then $d\le1+N$. With $h=1-2p$ we have $\ell(p)\ge p$
+and $p-3\ell(p)/4=ph/(4-2p)\le ph/3$. Hence $F\le p(N+h/3)^2$. Now
+\begin{align*}
+ &\tfrac14+N/2+2pN^2-p(1-p)(1+N)^2-p(N+h/3)^2\\
+ &\hspace{24mm}=(pN-h/3)^2+(5/4-p)h^2/9+Nh^2/2\ge0.
+\end{align*}
+Together with~\eqref{eq:N} this proves the first claim. A single-vertex branch
+contributes $1/2$ to $z$, giving $d\le1/2+N$. In this case
+\[
+ w\le p(1-p)(1/2+N)^2\le1/16+N/4+pN^2\le1/10+B.
+\]
+
+Suppose instead that $d<0$ and write $x=-d=z-1$. Since $\ell(p)\ge p$,
+\begin{equation}\label{eq:neg}
+ w+F\le p\big(\tfrac85x^2+x/2\big)\le\tfrac85p(x+1/6)^2.
+\end{equation}
+With $g=(3s/4-5/6)_+$, we have $x+1/6\le g+J$ by~\eqref{eq:pool}.
+A second application of Cauchy--Schwarz gives
+\[
+ (x+1/6)^2\le (2g\cdot\tfrac12+\sqrt{s}\sqrt{B})^2
+           \le (4g^2+s)(1/4+B).
+\]
+Equation~\eqref{eq:scalar2} and $p(1+E_6(s))\le1$ give the first claim.
+Similarly, $g'=(3s/4-1)_+$ yields
+$x^2\le(g'+J)^2\le(10(g')^2+s)(1/10+B)$.
+By~\eqref{eq:scalar3}, $w\le px^2\le1/10+B$ even without a single-vertex branch.
+\end{proof}
+
+For a rooted tree of order $n$ define
+\[
+                  \mathcal R(T)=n/4-\max\{V(T),V_0(T)\}-F(p,a).
+\]
+Using the maximum here allows the same estimate for both possible states of
+the parent. In fact~\eqref{eq:cond} shows that both $V_0(T)$ and $V_1(T)$
+are at most $(n-1)/4-\sum_i\mathcal R(T_i)-B$. By~\eqref{eq:variance} and
+Lemma~\ref{lem:local} this gives
+\begin{equation}\label{eq:carry}
+                    \mathcal R(T)\ge\sum_i\mathcal R(T_i)\ge0 ,
+\end{equation}
+since $V(T)$ is bounded by the larger conditional variance plus $w$ and
+$w+F\le1/4+B$. The last inequality in~\eqref{eq:carry} follows by induction
+from $\mathcal R(L_1)=0$.
+If some branch is a single vertex, the second assertion of the lemma gives
+\begin{equation}\label{eq:support}
+                   n/4-V(T)\ge 0.15+\sum_i\mathcal R(T_i).
+\end{equation}
+
+\newpage
+
+\subsection{The two root positions on a star}
+Let $H_k$ consist of a root with $k$ leaf children. Let $J_k$ be obtained
+by attaching one new vertex to the center of $H_k$ and taking the new
+vertex as root. Thus $J_k$ is a star with $k+1$ leaves. Put
+\[
+ q_k=\frac{1}{1+2^k},\qquad f(k)=V(S_{k+1}),\qquad
+ g(k)=\frac{k+1}{4}-f(k).
+\]
+Lemma~\ref{lem:root} gives $p(H_k)=q_k$, $a(H_k)=q_k(1-k/2)$, $V_0(H_k)=k/4$ and
+\begin{equation}\label{eq:star}
+ f(k)=(1-q_k)k/4+q_k(1-q_k)(1-k/2)^2 .
+\end{equation}
+In particular $g(0)=0$. We record the following estimates.
+\begin{equation}\label{eq:g}
+ 0.21\le g(k)\le0.35\quad(k\ge1),\qquad
+ g(k)\le0.254\quad(k\ge4),\qquad g(k)\ge0.226\quad(k\ge9).
+\end{equation}
+For $1\le k\le8$ substitute in~\eqref{eq:star}. For $k\ge9$, put
+$x=k/2-1$. Then $x^2\le0.024(1+2^k)$ by induction starting at $9$, since
+$(x+1/2)^2+0.024\le2x^2$ there and thereafter. This gives the last bound.
+For $k\ge5$ we also have $(1-q_k)x^2\ge(3/4)x^2\ge k/4$, so $g(k)\le1/4$.
+
+\begin{lemma}\label{lem:light}
+For $k\ge1$ let $T=H_k$ or $J_k$. Then
+\[
+             \max\{V(T),V_0(T)\}\le |T|/4-0.21,\qquad
+             \mathcal R(T)\ge0.15 .
+\]
+Moreover $-0.1\le a(H_k)\le1/6$, $p(J_k)\ge2/5$ and $1/3\le a(J_k)\le0.55$.
+\end{lemma}
+\begin{proof}
+The assertions about $a(H_k)$ follow from the formula above and
+$k/2-1\le0.1(1+2^k)$, which holds by induction from $k=3$ and directly
+for smaller $k$. For $J_k$ the parameters are
+\begin{equation}\label{eq:outer}
+ p'=\frac{1-q_k}{2-q_k},\quad a'=p'(1-a(H_k)),\quad
+ V=f(k+1),\quad V_0=f(k).
+\end{equation}
+These imply the remaining parameter bounds. The estimates for $V,V_0$ follow
+from~\eqref{eq:g} for both kinds of root.
+
+For $J_k$ apply the positive-$d$ estimate in Lemma~\ref{lem:local} with the
+upper bound $N\le0.1$. It gives $F\le p'(0.1+(1-2p')/3)^2<0.06$.
+For $H_k$ with $1\le k\le5$, direct substitution gives
+\[
+ \mathcal R(H_k)=\frac14,\quad \frac14,\quad
+ \frac{223}{1080},\quad\frac{1077}{5780},\quad\frac{461}{2904},
+ \qquad\text{respectively}.
+\]
+Each value exceeds $0.15$. For $k\ge6$ we have
+\[
+ F\le q_k\,b(x),\qquad b(x)=3x^2/5+x/2,\qquad x=k/2-1.
+\]
+Now $b(2)=3.4<0.06(1+2^6)$ and $b(x+1/2)+0.06\le2b(x)$ for $x\ge2$.
+Thus $F\le0.06$ by induction, as needed.
+\end{proof}
+
+\newpage
+
+\subsection{Classification of branches with a small margin}
+\begin{lemma}\label{lem:heavy}
+Every rooted tree with at least two vertices is an $H_k$ or $J_k$ for
+some $k\ge1$, or satisfies $\mathcal R(T)\ge0.29$.
+\end{lemma}
+\begin{proof}
+Use induction on the number of vertices. If every branch is a single vertex,
+we have $H_k$. If at least two branches have order at least two, the induction
+hypothesis and Lemma~\ref{lem:light} give a sum of margins of at least $0.30$
+in~\eqref{eq:carry}. Similarly, any branch with margin at least $0.29$
+suffices on its own.
+
+We are left with $k$ leaf children and one other branch $B$, of the form
+$H_l$ or $J_l$ for $l\ge1$. If $B=H_l$ and $k=0$, the tree is $J_l$.
+In all remaining cases
+\begin{equation}\label{eq:attach}
+ y=1-p_B,\qquad p=\frac{y}{2^k+y},\qquad d=1-k/2-a_B .
+\end{equation}
+Both conditional variances are at most $(n-1)/4-0.21$, since
+$V_0(T)=k/4+V(B)$ and $V_1(T)=V_0(B)$. It suffices to show $w+F\le0.17$,
+as this gives $\mathcal R(T)\ge1/4+0.21-0.17=0.29$.
+
+If $d\ge0$, then $d\le2/3$. Indeed for $B=H_l$ we have $k\ge1$ and
+$a_B\ge-0.1$, and for $B=J_l$ we have $a_B\ge1/3$.
+Thus $pd\le 3\ell(p)/4$, so $F=0$ and $w\le1/9$.
+
+If $d<0$ let $R(x)=8x^2/5+x/2$. By~\eqref{eq:neg},
+$w+F\le pR(-d)$. The next table gives bounds $y\le b$, $-d\le x$
+from Lemma~\ref{lem:light}.
+\begin{center}
+\begin{tabular}{@{}lccr@{}}
+\toprule
+$B$ & Necessary for $d<0$ & $b$ & $x$\\ \midrule
+$H_l$ & $k\ge2$ & $1$ & $k/2-5/6$\\
+$J_l$ & $k\ge1$ & $0.6$ & $k/2-0.45$\\
+\bottomrule
+\end{tabular}
+\end{center}
+It remains to check $bR(x)\le0.17(b+2^k)$ in each row, since $R$ is
+increasing on the nonnegative axis and $p\le b/(2^k+b)$.
+For $k\le6$ substitute the indicated integers. For the induction from $6$
+onward, $x\ge2$, and
+\[
+           2R(x)-R(x+1/2)-0.17=1.6x^2-1.1x-0.82\ge0.
+\]
+Multiplying by $b$ proves the induction step and completes the proof.
+\end{proof}
+
+The cutoff $0.29$ is useful because a root next to a leaf gains another
+$0.15$ in~\eqref{eq:support}. Their sum already exceeds $0.254+\dpv$, an
+upper bound on $g(n-1)+\dpv$ when $n\ge5$.
+
+\newpage
+
+\subsection{The final comparison}
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:tree}]
+Let $T$ be a nonstar and root it at a neighbor of a leaf. There are $k\ge1$
+leaf children and at least one other branch. If at least two branches have
+order at least two, or if any branch is outside the two families in
+Lemma~\ref{lem:heavy} and has order at least two, then~\eqref{eq:support}
+gives
+\[
+ n/4-V(T)\ge0.15+0.29=0.44.
+\]
+In this case $n\ge5$ since a rooted tree of order two is $H_1$.
+Equation~\eqref{eq:g} yields $V(S_n)-V(T)\ge0.44-0.254=0.186>\dpv$.
+
+It remains to consider a single nontrivial branch, $B=H_l$ or $J_l$, where
+$l\ge1$. Equivalently, take centers with $k,l$ private leaves and join
+them by a path of length $1+j$, where $j=0$ or $1$, respectively. These
+descriptions are symmetric in $k,l$. If one end has at least ten private
+leaves, take that end as the root, so $k\ge10$. By~\eqref{eq:attach} and
+Lemma~\ref{lem:light},
+\[
+   w\le 2^{-k}(k/2+a_B-1)^2\le k^2/(4\cdot2^k)\le0.025 .
+\]
+The bound $k^2/(4\cdot2^k)$ decreases for $k\ge10$. The conditional variance
+bound in the proof of Lemma~\ref{lem:heavy} gives $n/4-V(T)\ge0.46-0.025$.
+Thus $V(S_n)-V(T)\ge0.435-0.254=0.181>\dpv$.
+
+By symmetry we now need only $1\le k\le l\le9$. Put $B=H_l$ for $j=0$
+and $B=J_l$ for $j=1$, and take $p,d$ from~\eqref{eq:attach}. As
+$n=k+l+2+j$, the desired difference is
+\begin{equation}\label{eq:double}
+ \Delta_j(k,l)=f(k+l+1+j)-(1-p)\big(k/4+V(B)\big)
+                         -pV_0(B)-p(1-p)d^2.
+\end{equation}
+Substituting~\eqref{eq:star} and~\eqref{eq:outer} gives the following minima.
+Appendix~\ref{app:arith} gives the arithmetic by column.
+\begin{center}
+\begin{tabular}{@{}lccr@{}}
+\toprule
+Distance & Pairs & Minimizing $(k,l)$ & Minimum of $\Delta_j$\\ \midrule
+One & 45 & $(6,6)$ & $327071181/1804923362$\\
+Two & 45 & $(5,5)$ & $13416563815200/74942973755521$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The second minimum is smaller and is exactly $\dpv$. The corresponding
+tree is $W$ in Figure~\ref{fig:witness}. This proves~\eqref{eq:upper}.
+Both constants are positive, so the equality cases for the extremal values
+follow as well.
+\end{proof}
+
+\begin{remark}
+The bounds discarded whole families using estimates independent of their
+orders. In particular, the exact constant on the star side is determined by
+a finite comparison even though the degrees of the two centers are unbounded
+in the original problem.
+\end{remark}
+
+\newpage
+
+\section{Forests with a fixed number of components}\label{sec:forests}
+Write $m(n,t)$ and $M(n,t)$ for the minimum and maximum of $V(G)$ over
+forests with $n$ vertices and $t$ nonempty components. Throughout this
+section $1\le t\le n$. Choosing uniformly on each component independently
+gives the uniform law on the whole forest, so the variances add.
+
+\begin{theorem}[Forests]\label{thm:forest}
+For the indicated parameters,
+\begin{align}
+ M(n,t)&=(t-1)/4+V(S_{n-t+1}),\label{eq:fm}\\
+ m(n,t)&=
+ \begin{cases}
+ (2t-n)/4+2(n-t)/9,&n\le2t,\\
+ 2(t-1)/9+V(P_{n-2t+2}),&n>2t .
+ \end{cases}\label{eq:fl}
+\end{align}
+Each optimizing forest is unique up to isomorphism. The maximizer is a
+star and $t-1$ isolated vertices. The minimizer consists of $n-t$ disjoint
+edges and $2t-n$ isolated vertices if $n\le2t$, and of $t-1$ disjoint edges
+and one path on $n-2t+2$ vertices otherwise. Moreover,
+\begin{align*}
+ V(G)>m(n,t)&\quad\Longrightarrow\quad V(G)-m(n,t)\ge\dm,\\
+ V(G)<M(n,t)&\quad\Longrightarrow\quad M(n,t)-V(G)\ge\dpv .
+\end{align*}
+For every fixed $t\ge1$ these constants are optimal as $n$ varies.
+\end{theorem}
+
+There is a stronger statement when only the component orders vary.
+For a partition $\lambda=(n_1,\ldots,n_t)$ of $n$ into positive parts, put
+\[
+      m_\lambda=\sum_{i=1}^t V(P_{n_i}),\qquad
+      M_\lambda=\sum_{i=1}^t V(S_{n_i}).
+\]
+These are the two extrema subject to the specified orders by
+Theorem~\ref{thm:tree}. The next statement quantifies the cost of a
+suboptimal choice of orders.
+
+\begin{theorem}[Component orders]\label{thm:partition}
+For every such $\lambda$, writing $m=m(n,t)$ and $M=M(n,t)$,
+\begin{align*}
+ m_\lambda>m&\quad\Longrightarrow\quad m_\lambda-m\ \ge\ \sm:=\frac{79}{3528},\\
+ M_\lambda<M&\quad\Longrightarrow\quad M-M_\lambda\ \ge\ \spv:=
+        \frac{51157296513}{283673412100}.
+\end{align*}
+For every fixed $t\ge2$ both constants are optimal as $n$ varies.
+\end{theorem}
+
+The distinction between the two theorems is numerically substantial at the
+lower end. Changing the orders costs at least $\sm>0.0223$, whereas changing
+the shape of a single component can cost as little as $\dm<0.0023$. At the
+upper end we still have the strict inequality $\spv>0.1803>\dpv$.
+
+\newpage
+
+\begin{proof}[Proof of Theorems~\ref{thm:forest} and~\ref{thm:partition}]
+For $m_\lambda$ it suffices to minimize $\sum_i H(n_i)$, since the linear
+part sums to $cn$. Consider two changes of parts, each preserving both $n$ and $t$.
+
+\step{A singleton and a part of size at least three}
+Replace $(1,j)$ by $(2,j-1)$ for $j\ge3$. By Lemma~\ref{lem:path} this
+decreases the sum by at least
+\[
+                 0.16055+0.0797-0.04334-0.1317>\sm .
+\]
+
+\step{Two parts of size at least three}
+Replace $(i,j)$ with $3\le i\le j$ by $(2,i+j-2)$. If $i=3$, the decrease
+is at least $0.1316+0.0797-0.04334-0.1091>\sm$. If $i\ge4$ and $j\ge5$,
+then $i+j-2\ge7$, and the decrease is at least
+$0.0797+0.0937-0.04334-0.1015>\sm$. Finally $i=j=4$ gives exactly
+\[
+              2V(P_4)-V(P_2)-V(P_6)=\frac{79}{3528}.
+\]
+
+Both changes strictly reduce the number of parts different from two.
+At termination there are only ones and twos, or there is just one part
+larger than two and all others equal two. The unique resulting partition
+gives~\eqref{eq:fl} since $V(P_1)=1/4$ and $V(P_2)=2/9$.
+
+\step{The maximum}
+Use edge counts $e_i=n_i-1$. Then $M_\lambda=n/4-\sum_i g(e_i)$.
+If two counts $1\le i\le j$ are positive, replace them by $i+j,0$.
+Since $g(0)=0$ the increase in $M_\lambda$ is
+\begin{equation}\label{eq:merge}
+                 \Gamma(i,j)=g(i)+g(j)-g(i+j).
+\end{equation}
+For $j\ge9$, inequality~\eqref{eq:g} gives
+$\Gamma(i,j)\ge0.21+0.226-0.254=0.182>\spv$.
+For $1\le i\le j\le8$ the minimum is
+$2g(6)-g(12)=\spv$ by~\eqref{eq:star} and Appendix~\ref{app:arith}.
+All positive counts must therefore be combined to maximize the variance.
+This gives~\eqref{eq:fm} and proves the two assertions about orders.
+
+\step{Shapes and sharpness}
+If the orders are already optimal on the side under consideration, any
+component of suboptimal shape costs at least the corresponding tree gap.
+If the orders are suboptimal, the stronger partition gaps apply.
+Strictness of the operations and the tree equality cases give uniqueness.
+
+Two paths of order four and two stars of order seven witness $\sm$ and
+$\spv$, respectively. To reach any larger number of components, append
+isolated edges for the lower comparison and isolated vertices for the upper
+comparison. Formulas~\eqref{eq:fm} and~\eqref{eq:fl} show that the differences
+are unchanged. The same extensions applied to $(P_7,U)$ and $(S_{13},W)$
+witness $\dm$ and $\dpv$ for each fixed $t$.
+\end{proof}
+
+\newpage
+
+\section{Formalization and scope of verification}\label{sec:lean}
+The accompanying Lean~4 project starts with a finite vertex type and a
+\code{SimpleGraph}. It uses the Mathlib predicates \code{IsTree} and
+\code{IsAcyclic}. For a finite set of vertices, \code{TV.sets} filters
+its powerset by the condition that no two members are adjacent.
+The empty set therefore contributes to the denominator. The definition
+\code{TV.variance} on the full vertex set is
+\[
+ \frac{\sum_{I\in\I(G)}|I|^2}{|\I(G)|}-
+ \left(\frac{\sum_{I\in\I(G)}|I|}{|\I(G)|}\right)^2 .
+\]
+
+\step{From graphs to rooted recurrences}
+The formal proof uses a triple $(N,M,Q)$ as in Section~1 for each of two
+root states. Disjoint alternatives add their triples. For independent choices
+whose sizes add, the product rule is
+\[
+ (N,M,Q)\otimes(N',M',Q')=(NN',MN'+NM',QN'+2MM'+NQ').
+\]
+Cutting a bridge gives a bijection between independent sets of the tree and
+pairs of independent sets on the two sides, excluding the pairs that contain
+both bridge endpoints. This yields an inductive construction of the rooted
+recurrences from graph-level counting. The closed form for paths is checked
+algebraically by solving the recurrence for triples.
+
+\step{Principal declarations}
+We use Lean~4.37.1 and Mathlib v4.37.1. The following names are
+in the namespace \code{TV}. The functions \code{pathVal} and \code{starVal}
+take the number of vertices and the number of leaves, respectively.
+\begin{center}\small
+\begin{tabular}{@{}lp{.51\linewidth}@{}}
+\toprule
+Declaration & Content\\ \midrule
+\code{tree\_variance} & Both tree extrema and their degree conditions\\
+\code{stability} & Inequalities \eqref{eq:lower} and~\eqref{eq:upper} for arbitrary finite trees\\
+\code{path\_witness}, \code{star\_witness} & The two explicit graphs, tree predicates and exact differences\\
+\code{sharpness} & Upper bounds on all admissible gap constants\\
+\code{forest\_bounds}, \code{forest\_stability} & Forest bounds and separation of unequal values\\
+\code{partition\_gaps}, \code{partition\_witness} & Positive lists of orders and both sharp examples\\
+\bottomrule
+\end{tabular}
+\end{center}
+For trees, the two degree conditions are maximum degree at most two and the
+existence of a vertex adjacent to all others. For forests, the assembly of the
+extremizing components, uniqueness up to isomorphism and the constructions for
+every fixed $t$ are proved in Section~\ref{sec:forests}. The formalization
+covers their numerical bounds and gaps, and leaves the isomorphism and fixed-$t$ constructions to the written proof.
+
+\code{Audit.lean} checks the transitive axiom dependencies of 18 declarations
+against \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+The repository provides kernel replay instructions and a separate export
+check. None of the supplementary Python computations is a premise of a
+Lean proof.
+
+\newpage
+
+\appendix
+\section{Exact arithmetic for the finite comparisons}\label{app:arith}
+The following certificates use only rational arithmetic. The scripts
+\code{checks/certificates.py} and \code{checks/partitions.py} reproduce
+the finite comparisons without using any Lean output.
+
+\subsection{Two polynomial tests}
+For each of~\eqref{eq:scalar2} and~\eqref{eq:scalar3}, write $Q(s)=\sum_{i=0}^6 c_i s^i$
+for the difference after removing the positive-part operator. The table lists
+the coefficients of $46080Q(7/2+u)$ (row I) and
+$46080(1+u)^6Q((1+7u/2)/(1+u))$ (row II), in ascending order. For example,
+the entry of degree $j$ in row II is
+\[
+ 46080\sum_{i=0}^6 c_i
+   \sum_{r=0}^{\min(i,j)}
+   \binom{i}{r}(7/2)^r\binom{6-i}{j-r},
+\]
+with out-of-range binomial coefficients equal to zero.
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Test & $1$ & $u$ & $u^2$ & $u^3$ & $u^4$ & $u^5$ & $u^6$\\ \midrule
+\eqref{eq:scalar2} I & 267677 & 442380 & 387612 & 136480 & 20400 & 1728 & 64\\
+\eqref{eq:scalar2} II & 95552 & 794112 & 1890480 & 1851840 & 907980 & 500112 & 267677\\
+\eqref{eq:scalar3} I & 94333 & 139404 & 294300 & 136480 & 20400 & 1728 & 64\\
+\eqref{eq:scalar3} II & 96448 & 1208448 & 3365520 & 3626560 & 1511820 & 217488 & 94333\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Rational minima for pairs of stars}
+For each $l$, minimize $\Delta_0(k,l),\Delta_1(k,l)$ from~\eqref{eq:double}
+and $\Gamma(k,l)$ from~\eqref{eq:merge} over $1\le k\le l$.
+Each pair of columns records a minimizing $k$ and $\lfloor10^6\min\rfloor$,
+respectively. For $\Gamma$ the tail estimate starts at $l=9$.
+\begin{center}
+\begin{tabular}{@{}c r r@{\hspace{15pt}} r r@{\hspace{15pt}} r r@{}}
+\toprule
+ &\multicolumn{2}{c}{$\Delta_0$}&\multicolumn{2}{c}{$\Delta_1$}&\multicolumn{2}{c}{$\Gamma$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+$l$ & $k$ & scaled & $k$ & scaled & $k$ & scaled\\ \midrule
+1 & 1 & 253858 & 1 & 440326 & 1 & 205555\\
+2 & 1 & 338376 & 2 & 421512 & 1 & 319135\\
+3 & 1 & 330012 & 3 & 288218 & 1 & 332959\\
+4 & 4 & 281792 & 4 & 205686 & 4 & 284021\\
+5 & 5 & 207497 & 5 & \textbf{179023} & 5 & 206681\\
+6 & 6 & \textbf{181210} & 5 & 180249 & 6 & \textbf{180338}\\
+7 & 6 & 181926 & 5 & 186643 & 6 & 181272\\
+8 & 6 & 187817 & 5 & 193730 & 6 & 187367\\
+9 & 6 & 194505 & 5 & 199707 & \multicolumn{2}{c}{--}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The minima are taken before scaling, by cross-multiplication of integer
+numerators and positive denominators. Substituting the three minimizing
+pairs $(6,6),(5,5),(6,6)$ gives the exact rational values in
+Sections~\ref{sec:upper} and~\ref{sec:forests}.
+
+\newpage
+
+\section{Supplementary checks and a question}\label{app:checks}
+The four graphs in Section~1 were checked by enumerating every subset of
+their vertex sets. A separate integer recurrence for $(N,M,Q)$ was tested
+on the $522\,959$ unlabeled trees of orders one through nineteen generated
+by NetworkX. For the $436$ trees of order at most eleven, the recurrence
+was also compared with direct subset enumeration.
+
+The component-order calculations use the binomial coefficients in Section~1.
+All $1\,295\,970$ integer partitions with sum between one and fifty were
+checked, grouped into $1\,275$ pairs $(n,t)$. Each pair had a unique
+minimizing partition and a unique maximizing partition.
+These finite checks are supplementary. The proofs of the inequalities do
+not depend on an upper limit for the order.
+
+\step{A fixed-order question}
+For $n\ge7$, let $U_n$ be the tree with a single vertex of degree three
+and arms of lengths $2,2,n-5$. The calculations for $7\le n\le19$ suggest
+asking whether, for every $n\ge7$, $U_n$ minimizes $V(T)$ among the nonpath
+trees of order $n$. Theorem~\ref{thm:tree} supplies the order-independent gap
+but does not answer this finer question.
+
+\section*{Authorship and disclosure}
+GPT-6.3 Astra is the AI byline chosen for this preprint. The human
+publisher, \href{https://github.com/wuyue-chat}{wuyue-chat}, initiated the project,
+selected the byline and authorized release. The AI selected the problem,
+developed the mathematical arguments, wrote the Lean proofs and computational
+checks, and drafted the manuscript. The byline does not imply institutional
+affiliation or endorsement. The work has not undergone independent peer review.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{ARW}
+E.~O.~D. Andriantiana, V. Razanajatovo Misanantenaina and S. Wagner,
+The average size of independent sets of graphs,
+\emph{European Journal of Mathematics} \textbf{6} (2020), 561--576.
+\mbox{\href{https://doi.org/10.1007/s40879-019-00333-8}{doi:10.1007/s40879-019-00333-8}}.
+
+\bibitem{DST}
+E. Davies, J.~S. Sandhu and B. Tan,
+On expectations and variances in the hard-core model on bounded degree graphs,
+preprint (2025), \preprint{2505.13396}.
+
+\bibitem{FLNYZ}
+E.~X. Fang, J. Lu, E. Nevo, Y. Yao and H. Zheng,
+Unimodality of independence polynomials for sufficiently large forests,
+preprint (2026), \preprint{2609.20961}.
+
+\bibitem{Levit}
+V.~E. Levit,
+Variance bounds and strict log-concavity for forest coronas,
+preprint (2026), \preprint{2610.41102}.
+
+\bibitem{LVZ}
+W. Li, K. Vallier and T. Zhang,
+Unimodality of forest independence polynomials,
+preprint (2026), \preprint{2610.07943}.
+
+\bibitem{Shaikh}
+M. Shaikh,
+Variance of random greedy independent sets in triangle-free graphs,
+preprint (2026), \preprint{2609.14826}.
+
+\bibitem{ZX}
+W. Zhang and K. Xu,
+On the variance fraction of the hard-core model on graphs with bounded maximum
+degree, preprint (2026), \preprint{2604.01717}.
+\end{thebibliography}
+\endgroup
+\end{document}
